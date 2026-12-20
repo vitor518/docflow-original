@@ -1,0 +1,82 @@
+# DocFlow — stack completa: PostgreSQL + backend (Java) + frontend (React/nginx) + motor (Python/OCR)
+# Uso:  cp .env.example .env   (edite os segredos)   &&   docker compose up -d --build
+name: docflow
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: docflow
+      POSTGRES_USER: docflow
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no arquivo .env}
+    volumes:
+      - docflow_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docflow -d docflow"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/docflow
+      DB_USER: docflow
+      DB_PASSWORD: ${DB_PASSWORD}
+      DOCFLOW_JWT_SECRET: ${DOCFLOW_JWT_SECRET:?defina DOCFLOW_JWT_SECRET (mín. 32 caracteres)}
+      DOCFLOW_AGENT_KEY: ${DOCFLOW_AGENT_KEY:?defina DOCFLOW_AGENT_KEY}
+      DOCFLOW_ADMIN_USER: ${DOCFLOW_ADMIN_USER:-admin}
+      DOCFLOW_ADMIN_PASSWORD: ${DOCFLOW_ADMIN_PASSWORD:-}
+      DOCFLOW_STORAGE_ROOT: /data
+      DOCFLOW_DB_POOL: ${DOCFLOW_DB_POOL:-20}
+      DOCFLOW_TIMEZONE: ${TZ:-America/Sao_Paulo}
+      DOCFLOW_CORS_ORIGINS: ${DOCFLOW_CORS_ORIGINS:-http://localhost:8080}
+      TZ: ${TZ:-America/Sao_Paulo}
+    volumes:
+      - ${DOCFLOW_DATA_DIR:-docflow_data}:/data:ro   # o backend só LÊ os PDFs (download/preview)
+    deploy:
+      resources:
+        limits: {cpus: "2.0", memory: 1536M}   # ponto de partida: ajuste após medir (testes de carga)
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${DOCFLOW_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    deploy:
+      resources:
+        limits: {cpus: "0.5", memory: 128M}
+
+  engine:
+    build: ./engine
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      DOCFLOW_BACKEND_URL: http://backend:8080
+      DOCFLOW_AGENT_KEY: ${DOCFLOW_AGENT_KEY}
+      TZ: ${TZ:-America/Sao_Paulo}
+    volumes:
+      - ${DOCFLOW_DATA_DIR:-docflow_data}:/data      # o motor LÊ e ESCREVE (entrada, arquivo digital, quarentena...)
+      - docflow_engine_state:/state
+    deploy:
+      resources:
+        limits: {cpus: "4.0", memory: 3G}      # OCR é CPU-bound; dimensione por vCPU e número de workers
+
+volumes:
+  docflow_db:
+  docflow_data:
+  docflow_engine_state:

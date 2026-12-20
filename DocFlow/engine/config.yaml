@@ -1,0 +1,25 @@
+# =============================================================
+# DocFlow Engine — configuração de inicialização (bootstrap)
+# =============================================================
+# Aqui fica só o mínimo para o motor "ligar". Pastas, OCR, retenção
+# e palavras-chave são configurados no painel web e baixados daqui.
+# Variáveis de ambiente (DOCFLOW_*) têm prioridade sobre este arquivo.
+
+# Endereço do backend
+backend_url: "http://localhost:8080"
+
+# Chave do agente: precisa ser igual a DOCFLOW_AGENT_KEY no backend.
+# NÃO versione a chave real — prefira a variável de ambiente.
+agent_key: "change-me"
+
+# Raiz dos dados. Pastas relativas do painel ficam sob ela, e o backend
+# precisa enxergar esta mesma raiz para servir os PDFs para download.
+data_root: "./data"
+
+# Estado local do motor (banco SQLite, cache de configuração, logs)
+state_dir: "./state"
+
+# Opcional: caminho do tesseract.exe se não estiver no PATH
+# tesseract_cmd: "C:/Program Files/Tesseract-OCR/tesseract.exe"
+
+log_level: "INFO"

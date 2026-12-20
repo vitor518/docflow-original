@@ -1,0 +1,65 @@
+spring:
+  application:
+    name: docflow
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/docflow}
+    username: ${DB_USER:docflow}
+    password: ${DB_PASSWORD:}          # obrigatório (sem valor padrão); veja .env.example
+    hikari:
+      maximum-pool-size: ${DOCFLOW_DB_POOL:20}
+      connection-timeout: 5000
+      leak-detection-threshold: 30000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate          # o esquema é controlado só pelo Flyway
+  flyway:
+    enabled: true
+  jackson:
+    default-property-inclusion: non_null
+  data:
+    web:
+      pageable:
+        default-page-size: 20
+        max-page-size: 100
+
+server:
+  port: 8080
+  # IP real do cliente (usado no bloqueio de login e na auditoria) vindo do nginx; só proxies internos são confiáveis
+  forward-headers-strategy: native
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  api-docs:
+    enabled: ${DOCFLOW_SWAGGER:false}
+  swagger-ui:
+    enabled: ${DOCFLOW_SWAGGER:false}
+
+docflow:
+  # Segredo do JWT: mínimo 32 caracteres. OBRIGATÓRIO em produção.
+  jwt:
+    secret: ${DOCFLOW_JWT_SECRET:}
+    expiration-minutes: ${DOCFLOW_JWT_EXPIRATION_MINUTES:480}
+  # Chave que o motor (engine) usa para falar com /api/agent/**. OBRIGATÓRIA.
+  agent-key: ${DOCFLOW_AGENT_KEY:}
+  # Mesma raiz de dados que o motor enxerga (volume/compartilhamento). Usada para servir os PDFs.
+  storage-root: ${DOCFLOW_STORAGE_ROOT:./data}
+  cors-allowed-origins: ${DOCFLOW_CORS_ORIGINS:http://localhost:5173}
+  timezone: ${DOCFLOW_TIMEZONE:America/Sao_Paulo}
+  engine-offline-after-minutes: ${DOCFLOW_ENGINE_OFFLINE_MINUTES:5}
+  admin:
+    username: ${DOCFLOW_ADMIN_USER:admin}
+    # Se vazio, uma senha aleatória é gerada e escrita UMA vez no log da primeira inicialização.
+    password: ${DOCFLOW_ADMIN_PASSWORD:}

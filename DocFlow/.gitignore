@@ -1,0 +1,21 @@
+# segredos
+.env
+*.pem
+*.key
+
+# dados gerados
+data/
+state/
+**/target/
+**/node_modules/
+frontend/dist/
+**/__pycache__/
+.pytest_cache/
+*.pyc
+*.log
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+.DS_Store

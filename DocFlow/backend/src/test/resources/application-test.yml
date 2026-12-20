@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:docflow_test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: none
+
+docflow:
+  jwt:
+    secret: test-secret-test-secret-test-secret-test-secret
+  agent-key: test-agent-key
+  storage-root: ./target/test-data
+  admin:
+    username: admin
+    password: admin-pass-123
