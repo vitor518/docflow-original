@@ -22,7 +22,7 @@ import logging
 import os
 import sys
 import threading
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import yaml
@@ -54,6 +54,11 @@ class Bootstrap:
     request_timeout: float
     metrics_port: int = 0            # 0 = desligado
     metrics_host: str = "127.0.0.1"
+    # Sobrescritas locais opcionais do painel desktop. Quando preenchidas,
+    # vencem a configuração remota só neste computador (pasta do scanner e
+    # idioma do OCR são decisões locais; categorias continuam no backend).
+    input_dir_override: Path | None = None
+    ocr_language_override: str = ""
 
 
 def load_bootstrap(path: Path | None = None) -> Bootstrap:
@@ -79,6 +84,9 @@ def load_bootstrap(path: Path | None = None) -> Bootstrap:
         request_timeout=float(pick("request_timeout", "DOCFLOW_REQUEST_TIMEOUT", "10")),
         metrics_port=int(pick("metrics_port", "DOCFLOW_METRICS_PORT", "0")),
         metrics_host=pick("metrics_host", "DOCFLOW_METRICS_HOST", "127.0.0.1"),
+        input_dir_override=(Path(pick("input_dir", "DOCFLOW_INPUT_DIR", "")).expanduser().resolve()
+                            if pick("input_dir", "DOCFLOW_INPUT_DIR", "") else None),
+        ocr_language_override=pick("ocr_language", "DOCFLOW_OCR_LANGUAGE", "").strip(),
     )
 
 
@@ -161,11 +169,19 @@ class ConfigManager:
     def current(self) -> RuntimeConfig | None:
         return self._current
 
+    def _apply_local_overrides(self, cfg: RuntimeConfig) -> RuntimeConfig:
+        changes = {}
+        if self._bootstrap.input_dir_override is not None:
+            changes["input_dir"] = self._bootstrap.input_dir_override
+        if self._bootstrap.ocr_language_override:
+            changes["ocr_language"] = self._bootstrap.ocr_language_override
+        return replace(cfg, **changes) if changes else cfg
+
     def refresh(self) -> bool:
         """Busca no backend. Retorna True se obteve uma configuração nova."""
         try:
             data = self._client.get_config()
-            cfg = RuntimeConfig.from_dict(data, self._bootstrap.data_root)
+            cfg = self._apply_local_overrides(RuntimeConfig.from_dict(data, self._bootstrap.data_root))
         except Exception as exc:  # rede, JSON inválido, campo faltando...
             log.warning("Não foi possível obter a configuração do backend: %s", exc)
             return False
@@ -184,7 +200,7 @@ class ConfigManager:
     def load_cache(self) -> bool:
         try:
             data = json.loads(self._cache_file.read_text(encoding="utf-8"))
-            cfg = RuntimeConfig.from_dict(data, self._bootstrap.data_root)
+            cfg = self._apply_local_overrides(RuntimeConfig.from_dict(data, self._bootstrap.data_root))
         except (OSError, ValueError, KeyError):
             return False
         with self._lock:

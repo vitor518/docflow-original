@@ -14,6 +14,10 @@ frontend/dist/
 *.pyc
 *.log
 
+# executável do painel desktop (PyInstaller)
+engine/dist/
+engine/build/
+
 # IDEs
 .idea/
 .vscode/

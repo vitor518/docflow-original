@@ -5,7 +5,8 @@ quarentena, e envia cada evento ao backend (com fila local confiável).
 
 ```bash
 pip install -r requirements.txt          # Windows/Linux; Tesseract e Poppler no sistema
-python app.py                            # variáveis: DOCFLOW_BACKEND_URL, DOCFLOW_AGENT_KEY, DOCFLOW_DATA_DIR...
+python watcher.py                        # variáveis: DOCFLOW_BACKEND_URL, DOCFLOW_AGENT_KEY, DOCFLOW_DATA_ROOT...
+python desktop.py                        # painel desktop: pasta vigiada, backend, chave, OCR, iniciar/parar (ver DESKTOP.md)
 python -m pytest tests -q                # suíte do motor
 python simular.py --help                 # simulador de regras (antes/depois de editar palavras-chave)
 python reprocessar.py                    # reprocessa a quarentena

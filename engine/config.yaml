@@ -23,3 +23,8 @@ state_dir: "./state"
 # tesseract_cmd: "C:/Program Files/Tesseract-OCR/tesseract.exe"
 
 log_level: "INFO"
+
+# Sobrescritas locais do painel desktop (opcionais): vencem a configuração
+# remota só neste computador. O painel desktop.py grava estes campos.
+# input_dir: "C:/Scans"        # pasta vigiada (onde o scanner grava os PDFs)
+# ocr_language: "por+eng"      # idioma do OCR
