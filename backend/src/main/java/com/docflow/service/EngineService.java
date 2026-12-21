@@ -73,10 +73,32 @@ public class EngineService {
         state.setHostname(req.hostname());
         state.setPendingQueue(req.pendingQueue());
         state.setDiskFreeGb(req.diskFreeGb());
+        state.setOutboxDead(req.deadLetters() == null ? 0 : req.deadLetters());
+        state.setAuthFailing(Boolean.TRUE.equals(req.authFailing()));
 
         if (state.isOfflineAlerted()) {
             alerts.create(AlertLevel.INFO, "O motor voltou a se comunicar.");
             state.setOfflineAlerted(false);
+        }
+
+        if (state.getOutboxDead() > 0) {
+            if (!state.isDeadAlerted()) {
+                alerts.create(AlertLevel.ERROR, "O motor tem " + state.getOutboxDead()
+                        + " mensagem(ns) rejeitada(s) aguardando atenção (dead letters).");
+                state.setDeadAlerted(true);
+            }
+        } else if (state.isDeadAlerted()) {
+            state.setDeadAlerted(false);
+        }
+
+        if (state.isAuthFailing()) {
+            if (!state.isAuthAlerted()) {
+                alerts.create(AlertLevel.ERROR,
+                        "O motor está sendo recusado pelo backend por falha de autenticação.");
+                state.setAuthAlerted(true);
+            }
+        } else if (state.isAuthAlerted()) {
+            state.setAuthAlerted(false);
         }
 
         AppSettings cfg = settings.entity();

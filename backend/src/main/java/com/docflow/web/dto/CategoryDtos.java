@@ -30,6 +30,6 @@ public final class CategoryDtos {
             @Pattern(regexp = "^#[0-9A-Fa-f]{6}$", message = "Cor no formato #RRGGBB") String color,
             @Min(1) @Max(9000) int priority,
             boolean restricted,
-            @Size(max = 500) List<@NotBlank @Size(max = 120) String> keywords) {
+            @Size(max = 500) List<@Size(max = 120) String> keywords) {
     }
 }
