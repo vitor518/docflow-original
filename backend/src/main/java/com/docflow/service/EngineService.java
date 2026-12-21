@@ -73,32 +73,38 @@ public class EngineService {
         state.setHostname(req.hostname());
         state.setPendingQueue(req.pendingQueue());
         state.setDiskFreeGb(req.diskFreeGb());
-        state.setOutboxDead(req.deadLetters() == null ? 0 : req.deadLetters());
-        state.setAuthFailing(Boolean.TRUE.equals(req.authFailing()));
 
         if (state.isOfflineAlerted()) {
             alerts.create(AlertLevel.INFO, "O motor voltou a se comunicar.");
             state.setOfflineAlerted(false);
         }
 
-        if (state.getOutboxDead() > 0) {
-            if (!state.isDeadAlerted()) {
-                alerts.create(AlertLevel.ERROR, "O motor tem " + state.getOutboxDead()
-                        + " mensagem(ns) rejeitada(s) aguardando atenção (dead letters).");
-                state.setDeadAlerted(true);
+        if (req.deadLetters() != null) {
+            state.setOutboxDead(req.deadLetters());
+            if (req.deadLetters() > 0) {
+                if (!state.isDeadAlerted()) {
+                    alerts.create(AlertLevel.ERROR, "O motor tem " + req.deadLetters()
+                            + " mensagem(ns) rejeitadas ou desistidas na fila de envio. "
+                            + "Verifique os documentos que não chegaram ao painel.");
+                    state.setDeadAlerted(true);
+                }
+            } else {
+                state.setDeadAlerted(false);
             }
-        } else if (state.isDeadAlerted()) {
-            state.setDeadAlerted(false);
         }
 
-        if (state.isAuthFailing()) {
-            if (!state.isAuthAlerted()) {
-                alerts.create(AlertLevel.ERROR,
-                        "O motor está sendo recusado pelo backend por falha de autenticação.");
-                state.setAuthAlerted(true);
+        if (req.authFailing() != null) {
+            state.setAuthFailing(req.authFailing());
+            if (req.authFailing()) {
+                if (!state.isAuthAlerted()) {
+                    alerts.create(AlertLevel.ERROR,
+                            "O motor está sendo recusado pelo backend por falha de autenticação. "
+                                    + "Verifique a configuração da chave do agente.");
+                    state.setAuthAlerted(true);
+                }
+            } else {
+                state.setAuthAlerted(false);
             }
-        } else if (state.isAuthAlerted()) {
-            state.setAuthAlerted(false);
         }
 
         AppSettings cfg = settings.entity();
