@@ -202,3 +202,16 @@ Fora do escopo desta versão (veja o [roadmap](docs/ANALISE_E_ROADMAP.md)): HTTP
 ## Licença
 
 Defina a licença do projeto antes de publicar (por exemplo, MIT ou Apache-2.0) e adicione o arquivo `LICENSE`.
+
+## Estado e backlog
+
+O DocFlow v3.3.0 é um piloto em evolução, ainda não implantado. Motor,
+frontend, migrações, cabeçalhos de segurança e a suíte do backend Java já
+foram verificados; falta o e2e com backend real.
+
+Prioridades: repetir o e2e com backend real,
+executar backup e restauração, tornar a sessão revogável, implementar busca
+indexada e medir carga antes de ampliar o uso.
+
+O backlog detalhado, com os IDs da auditoria técnica, fica em
+`docs/AUDITORIA_E_BACKLOG.md`.
