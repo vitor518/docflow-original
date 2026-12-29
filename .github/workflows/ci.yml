@@ -24,7 +24,7 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest tests -q
       - name: Vulnerabilidades das dependências (falha em qualquer achado)
-        run: pip install pip-audit && pip-audit -r requirements.txt
+        run: pip install pip-audit && pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940 # Pillow sem patch; ImageMath não usado; remover pós-patch
 
   backend:
     name: Backend (Java)
